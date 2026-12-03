@@ -1,0 +1,5 @@
+family,condition,algo,seed,workload,sla_pct,mean_lat_ms,mean_cost_vcpu,churn,replica_reversals,cpu_reversals,mem_reversals
+azure,oom_kill,mpc,2,cpu-bound,98.8,10.0,1.12,67,0,0,0
+azure,oom_kill,mpc,2,memory-bound,97.2,145.1,0.4,74,0,0,0
+azure,oom_kill,mpc,2,io-bound,98.6,40.5,0.81,84,0,0,0
+azure,oom_kill,mpc,2,mixed,95.0,91.4,2.84,340,0,0,0

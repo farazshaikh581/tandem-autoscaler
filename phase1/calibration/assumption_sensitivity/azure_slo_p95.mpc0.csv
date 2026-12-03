@@ -1,0 +1,5 @@
+family,condition,algo,seed,workload,sla_pct,mean_lat_ms,mean_cost_vcpu,churn,replica_reversals,cpu_reversals,mem_reversals
+azure,slo_p95,mpc,0,cpu-bound,98.3,11.5,1.36,82,0,0,0
+azure,slo_p95,mpc,0,memory-bound,97.6,5.6,0.4,70,0,0,0
+azure,slo_p95,mpc,0,io-bound,98.9,7.6,0.75,79,0,0,0
+azure,slo_p95,mpc,0,mixed,95.0,19.3,2.92,340,0,0,0

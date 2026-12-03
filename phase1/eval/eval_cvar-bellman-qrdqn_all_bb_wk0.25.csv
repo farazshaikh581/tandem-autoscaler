@@ -1,0 +1,5 @@
+workload,sla_pct,mean_lat_ms,mean_cost_vcpu,churn,replica_reversals,cpu_reversals,mem_reversals
+cpu-bound,99.6,6.9,2.12,47,2,6,10
+memory-bound,98.2,5.5,1.24,48,0,8,0
+io-bound,99.2,7.7,3.46,65,0,0,35
+mixed,97.5,22.2,7.6,360,80,160,120

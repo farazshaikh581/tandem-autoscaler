@@ -114,6 +114,11 @@ OVERLOAD_DROP = 0.2                   # [CAL] extra success slope beyond the mea
 BETA_MEM = 6.0                        # [CAL] latency multiplier from memory pressure
 OOM_DROP = 0.5                        # [CAL] success loss slope from memory pressure
 LAT_CAP_MS = 5000.0                   # client timeout
+# Memory shortfall as an OOM kill instead of a gradual penalty (sensitivity test only;
+# 0 = off, the model of the paper). With HARD_OOM = k, an interval whose working set
+# exceeds the memory request fails completely (no request served, latency at the
+# client timeout), and so do the next k-1 intervals while the pod restarts.
+HARD_OOM = 0
 
 # ---- reward weights (from PARAMETERS.md, tunable) ----
 W_COST, W_CHURN, W_VIOL = 0.3, 0.5, 1.0
@@ -127,6 +132,7 @@ class SysState:
     mem_req: int = 128
     mem_need_now: float = 0.0         # current per-pod working set (for the ratchet)
     steps_to_ready: int = 0
+    oom_left: int = 0                 # intervals still lost to an OOM kill (HARD_OOM)
     # What the cluster scheduler actually granted, as opposed to what this deployment
     # asked for. None means no scheduler is in the loop -- every single-function call
     # site -- and every expression below then reduces to the Phase 1 arithmetic
@@ -211,6 +217,12 @@ class SimBackend:
         latency = min(lat_cpu * (1.0 + BETA_MEM * mem_pressure), LAT_CAP_MS)
         success = 1.0 - min(0.95, SAT_DROP * knee + OVERLOAD_DROP * max(0.0, rho - 1.31)
                             + OOM_DROP * mem_pressure)
+        if HARD_OOM:
+            if mem_pressure > 0:
+                s.oom_left = HARD_OOM
+            if s.oom_left > 0:
+                latency, success = LAT_CAP_MS, 0.0
+                s.oom_left -= 1
 
         self.t += 1
         return dict(load_frac=load_frac, rho=rho, latency=latency, success=success,

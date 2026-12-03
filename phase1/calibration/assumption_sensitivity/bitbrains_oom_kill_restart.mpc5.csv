@@ -1,0 +1,5 @@
+family,condition,algo,seed,workload,sla_pct,mean_lat_ms,mean_cost_vcpu,churn,replica_reversals,cpu_reversals,mem_reversals
+bitbrains,oom_kill_restart,mpc,5,cpu-bound,99.4,7.8,1.48,16,0,0,0
+bitbrains,oom_kill_restart,mpc,5,memory-bound,95.9,210.0,0.4,72,0,0,0
+bitbrains,oom_kill_restart,mpc,5,io-bound,96.9,74.7,2.24,154,0,0,0
+bitbrains,oom_kill_restart,mpc,5,mixed,95.5,136.6,3.89,180,0,0,0
