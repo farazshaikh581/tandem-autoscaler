@@ -5,10 +5,14 @@ authors:
   - family-names: Shaikh
     given-names: Faraz
     orcid: "https://orcid.org/0009-0005-7815-8283"
+  - family-names: Santos
+    given-names: José
   - family-names: Reali
     given-names: Gianluca
   - family-names: Femminella
     given-names: Mauro
     orcid: "https://orcid.org/0000-0002-6695-5956"
+  - family-names: De Turck
+    given-names: Filip
 license: MIT
 repository-code: "https://github.com/farazshaikh581/tandem-autoscaler"

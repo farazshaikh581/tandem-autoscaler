@@ -2,8 +2,9 @@
 
 Code, evaluation results and the scripts that rebuild the workload traces, for the paper
 
-> F. Shaikh, G. Reali, M. Femminella. *TANDEM: Risk-Sensitive Joint Horizontal and
-> Vertical Autoscaling of Containerized Network Services with In-Place Pod Resizing.*
+> F. Shaikh, J. Santos, G. Reali, M. Femminella, F. De Turck. *TANDEM: Risk-Sensitive
+> Joint Horizontal and Vertical Autoscaling of Containerized Network Services with
+> In-Place Pod Resizing.*
 
 TANDEM is a reinforcement learning controller that sets the replica count and the CPU
 and memory request of each pod of a Kubernetes Deployment in one decision, applying
@@ -74,21 +75,24 @@ Every learned controller is trained with seeds 0-6 on both trace families;
 (or `bitbrains`) re-runs the evaluation and records the served fraction and the
 percentiles of the interval latency for every controller (`eval/perf/`).
 
-**Action-space ablation (6.2):** add `--scaling-mode horizontal` or `--scaling-mode vertical`.
+**Action-space ablation (6.3):** add `--scaling-mode horizontal` or `--scaling-mode vertical`.
 
-**Reward-weight sweep and fixed configurations (6.4):** `gen_pareto_jobs.py` lists the
+**Reward-weight sweep and fixed configurations (6.5):** `gen_pareto_jobs.py` lists the
 224 training jobs, `run_pareto_lane.sh` runs a list of them, `run_pareto_baselines.sh`
 sweeps MPC and the threshold controllers, `static_frontier.py` evaluates every fixed
-configuration, and `pareto_sweep.py` aggregates the results.
+configuration, and `pareto_sweep.py` aggregates the results. `run_wk_lane.sh` retrains
+TANDEM and QR-DQN with the churn weight w_k set to 0.25 and 1.0
+(`eval/eval_*_wk*.csv`).
 
-**Held-out machines (6.5):** `eval_heldout.py`; models trained on the pool of 34
+**Held-out machines (6.6):** `eval_heldout.py`; models trained on the pool of 34
 machines use `train.py --domain-rand`.
 
-**Real cluster (6.6):** deploy `phase0/namespace.yaml`, `phase0/web-service.yaml` and
+**Real cluster (6.7):** deploy `phase0/namespace.yaml`, `phase0/web-service.yaml` and
 `phase0/web-service-io.yaml`, then run `eval_real.py` (learned controllers),
 `eval_real_keda.py` (KEDA, see `keda/README.md`) and `compare_sim_real.py`; the scripts
 `run_real_bb.sh`, `run_keda_real.sh` and `run_coupling_bb.sh` list the windows and
-settings used. `run_real_reps.sh` repeats every real-cluster cell five times from a
+settings used. `run_real_long.sh` runs one full 200-interval episode per controller
+(`eval/real_long/`). `run_real_reps.sh` repeats every real-cluster cell five times from a
 freshly restarted deployment (`eval/real_reps/`). `run_real_mem_recreate.sh` reruns the
 memory-bound KEDA cell with the learned controllers' memory changes rolled out on the
 Deployment, as the VPA applies them (`eval_real.py --mem-actuation recreate`).
@@ -96,11 +100,15 @@ Deployment, as the VPA applies them (`eval_real.py --mem-actuation recreate`).
 set to `performance`. `real_reps_summary.py` aggregates the runs into
 `eval/real_reps_summary.csv`.
 
-**Co-located functions (6.7):** `python3 ../phase2/eval_multifn.py`.
+**Co-located functions (6.8):** `python3 ../phase2/eval_multifn.py`.
 
 **Calibration (4.2):** `calibration/calibrate_sweep.py` measures a sweep on the cluster,
 `calibration/fit_constants.py` fits the model, and `calibration/knee_sensitivity.py`
-re-evaluates the trained controllers under the refitted model. `calibration/CALIBRATION.md`
+re-evaluates the trained controllers under the refitted model.
+`calibration/assumption_sensitivity.py` re-evaluates them with each chosen constant of
+the service model changed, with a memory shortfall that kills the pod, and with the SLO
+set at the measured 95th and 99th latency percentiles
+(`calibration/assumption_sensitivity/summary.csv`). `calibration/CALIBRATION.md`
 records the measurements.
 
 **Section 3:** see `phase0/README.md`.
